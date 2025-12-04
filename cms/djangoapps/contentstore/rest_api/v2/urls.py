@@ -13,6 +13,11 @@ urlpatterns = [
         home.HomePageCoursesViewV2.as_view(),
         name="courses",
     ),
+    path(
+        "home/filterdata",
+        home.HomePageCoursesOrganizationAndRunViewV2.as_view(),
+        name="organization_and_courserun",
+    ),
     re_path(
         r'^downstreams/$',
         downstreams.DownstreamListView.as_view(),

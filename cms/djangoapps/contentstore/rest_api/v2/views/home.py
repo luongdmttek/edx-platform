@@ -48,9 +48,14 @@ class HomePageCoursesViewV2(APIView):
     @apidocs.schema(
         parameters=[
             apidocs.string_parameter(
-                "org",
+                "org_default",
                 apidocs.ParameterLocation.QUERY,
-                description="Query param to filter by course org",
+                description="Query param to filter by course org_default",
+            ),
+            apidocs.string_parameter(
+                "run",
+                apidocs.ParameterLocation.QUERY,
+                description="Query param the course run",
             ),
             apidocs.string_parameter(
                 "search",
@@ -138,3 +143,30 @@ class HomePageCoursesViewV2(APIView):
             'in_process_course_actions': in_process_course_actions,
         })
         return paginator.get_paginated_response(serializer.data)
+
+@view_auth_classes(is_authenticated=True)
+class HomePageCoursesOrganizationAndRunViewV2(APIView):
+    """View for getting all courses organization available to the logged in user."""
+    def get(self, request: Request):
+        courses, _ = get_course_context_v2(request)
+
+        courses = list(courses)
+        # Extract unique values using set comprehensions
+        list_course_run = sorted(
+            {course.id.run for course in courses},
+            reverse=True
+        )
+        list_org_default = sorted(
+            {course.display_org_with_default for course in courses}
+        )
+
+        # return Response(OrderedDict([
+        #     ('course_run', list_course_run),
+        #     ('course_org_default', list_org_default),
+        # ]))
+        return Response({
+            "data": {
+                "course_run": list_course_run,
+                "course_org_default": list_org_default,
+            }
+        })
